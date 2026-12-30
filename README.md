@@ -6,18 +6,42 @@
 
 让 AI 对照本机已安装的应用和 GitHub Releases，解释可升级版本、适用架构与选包理由。默认只预览。支持内含完整应用的 DMG 和 ZIP，跳过 PKG、源码包、App Store 应用和系统更新。不会首次安装或卸载应用。
 
-### 安装
+### 单独安装 update-mac-apps
 
-准备好 macOS、Git、Codex 和 Xcode 命令行工具。Codex 需要访问本机应用信息和 GitHub。先读一遍[技能说明](skills/update-mac-apps/SKILL.md)，再在终端运行以下命令。若已有同名技能，先检查旧路径，避免重复安装。
+只需公开仓库。准备好 macOS、Codex、Xcode 命令行工具和 GitHub 网络访问权限。先阅读[技能说明](skills/update-mac-apps/SKILL.md)，以下两种方式任选一种。
 
-```sh
-git clone https://github.com/Rakers1024/public-skills.git "$HOME/public-skills"
-mkdir -p "$HOME/.agents/skills" "$HOME/.config/update-mac-apps"
-ln -s "$HOME/public-skills/skills/update-mac-apps" "$HOME/.agents/skills/update-mac-apps"
-touch "$HOME/.config/update-mac-apps/github.txt"
+**方式一 · 直接发给 Codex**
+
+```text
+请用 $skill-installer 只安装 https://github.com/Rakers1024/public-skills/tree/main/skills/update-mac-apps ，保留已有配置，不扫描或更新应用。
 ```
 
-在 Codex 新会话输入 `$update-mac-apps`。若没有出现，重启 Codex，检查软链接指向的目录里是否有 `SKILL.md`。
+**方式二 · 在终端用 Git 单独安装**
+
+以下命令只检出这个技能和仓库顶层文件。若已安装同名技能，请先检查已有路径，避免重复安装。
+
+```sh
+(
+  set -e
+  dest="$HOME/.agents/skills/update-mac-apps"
+  if [ -e "$dest" ] || [ -L "$dest" ]; then
+    echo "已存在 $dest，停止安装。"
+    exit 1
+  fi
+  repo="$HOME/.local/share/update-mac-apps"
+  mkdir -p "$HOME/.agents/skills" "$HOME/.local/share"
+  git clone --filter=blob:none --sparse https://github.com/Rakers1024/public-skills.git "$repo"
+  git -C "$repo" sparse-checkout set skills/update-mac-apps
+  ln -s "$repo/skills/update-mac-apps" "$dest"
+)
+```
+
+重启 Codex，在新会话输入 `$update-mac-apps 查看清单`。首次使用没有清单时会按空清单处理。可按下面的步骤让 Codex 补全，或在终端创建文件后手动填写。
+
+```sh
+mkdir -p "$HOME/.config/update-mac-apps"
+touch "$HOME/.config/update-mac-apps/github.txt"
+```
 
 ### 第一次预览
 
@@ -45,7 +69,8 @@ https://github.com/owner/another # 暂停更新，保留当前版
 
 ### 更新或停用技能
 
-运行 `git -C "$HOME/public-skills" pull --ff-only` 获取新版。若按上文安装，可运行 `unlink "$HOME/.agents/skills/update-mac-apps"` 停用技能。仓库、个人清单和已安装应用均会保留。
+- 通过 Codex 安装时，请让 Codex 检查安装位置，再按需更新或移除该技能。
+- 通过上面的 Git 命令安装时，运行 `git -C "$HOME/.local/share/update-mac-apps" pull --ff-only` 获取新版。运行 `unlink "$HOME/.agents/skills/update-mac-apps"` 停用，个人清单和应用均会保留。
 
 ## 许可
 
